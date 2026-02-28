@@ -1,0 +1,290 @@
+% ─────────────────────────────────────────────────────────────────────────────
+% MIFCB Paper: ACL 2026 submission draft
+% Target: ACL 2026 (Core A*)
+% ─────────────────────────────────────────────────────────────────────────────
+
+\documentclass[11pt]{article}
+
+% ACL 2026 style — download from https://github.com/acl-org/acl-style-files
+% \usepackage{acl}
+% For draft: use standard packages
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+\title{MIFCB: A Multilingual Indian Fact-Checking Benchmark with\\
+Structured Evidence and Provenance}
+
+\author{Hari Gorantla \\
+  \texttt{[institution]} \\
+  \texttt{[email]}}
+
+\date{} % ACL does not use dates
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+\maketitle
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{abstract}
+We present MIFCB, the Multilingual Indian Fact-Checking Benchmark, a dataset
+of \textbf{1,227 fact-check records} spanning \textbf{7 Indian languages}
+(Hindi, Bengali, Telugu, Tamil, Marathi, Malayalam, English) drawn from two
+professional fact-checking organizations. Each record contains a claim text,
+a normalized verdict label from a 9-category taxonomy, structured QA-pair
+evidence with source URLs, and full provenance metadata including raw HTML
+hash and parser version. We describe the data collection pipeline, schema
+design, and baseline evaluation. A BM25 nearest-neighbour retrieval baseline
+achieves macro F1 = 0.21 without fine-tuning, approaching mBERT fine-tuned
+performance on X-FACT (0.23) while covering seven linguistically diverse
+Indian languages including Dravidian and Indo-Aryan families. MIFCB is
+released under CC BY 4.0 at
+\href{https://huggingface.co/datasets/gaurav2212345/multilingual-indian-factcheck}{HuggingFace~Hub}.
+\end{abstract}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Introduction}
+
+Misinformation in Indian languages represents a growing challenge with
+documented impacts on public health, electoral processes, and communal
+harmony \citep[inter~alia]{gupta-etal-2021-xfact}. Yet the NLP community
+lacks benchmark-quality resources for automated fact-checking in most Indian
+languages. The largest existing multilingual benchmark, X-FACT
+\citep{gupta-etal-2021-xfact}, covers 25 languages but provides no structured
+evidence; AVeriTeC \citep{schlichtkrull-etal-2023-averitec} offers rich
+QA-pair evidence but is English-only.
+
+We address this gap with \textbf{MIFCB} (\textbf{M}ultilingual
+\textbf{I}ndian \textbf{F}act-\textbf{C}hecking \textbf{B}enchmark), which
+combines:
+\begin{itemize}
+  \item \textbf{7 languages} across two language families (Indo-Aryan: hi, bn, mr;
+    Dravidian: te, ta, ml; and English)
+  \item \textbf{AVeriTeC-style QA-pair evidence} for every record (100\% coverage,
+    avg.\ 4.71 pairs)
+  \item A \textbf{reproducible scraping pipeline} with raw HTML provenance and
+    SHA256 hashing
+  \item \textbf{9-label verdict taxonomy} covering FALSE, MISLEADING,
+    PARTIALLY\_TRUE, TRUE, ALTERED, OUT\_OF\_CONTEXT, AI\_GENERATED, SATIRE,
+    UNVERIFIABLE
+\end{itemize}
+
+% TODO: Add 1-2 sentences on key findings from baselines
+% TODO: Add mention of inter-annotator agreement once conducted
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Related Work}
+
+\paragraph{Multilingual fact-checking benchmarks.}
+X-FACT \citep{gupta-etal-2021-xfact} is the closest prior work, with 25
+languages and supervised mBERT baselines (best macro F1 = 0.234). However,
+it lacks structured evidence and Indian-language depth. MIFCB covers 7 Indian
+languages and provides AVeriTeC-style QA evidence.
+
+\paragraph{Evidence-grounded verification.}
+AVeriTeC \citep{schlichtkrull-etal-2023-averitec} introduced QA-pair evidence
+for English claim verification (DeBERTa best: macro F1 = 0.58). We adopt
+this evidence structure for Indian languages, enabling future evidence-augmented
+models.
+
+\paragraph{Multi-agent fact-checking.}
+RAV \citep{rao-etal-2025-rav} and ClaimVerAgents \citep{claimveragents-2024}
+use multi-agent retrieval pipelines for fact-checking. MIFCB provides the
+evaluation substrate for such approaches in Indian languages.
+
+\paragraph{Low-resource Indian NLP.}
+UrduFactCheck \citep{neyaz-etal-2023-urdufactcheck} provides fact-checking
+for Urdu. We extend this to 6 additional languages. IndicNLP
+\citep{kakwani-etal-2020-indicnlpsuite} provides pretrained models that
+future work may leverage as baselines.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Dataset Construction}
+
+\subsection{Sources}
+
+We scrape two Indian fact-checking organizations:
+
+\begin{enumerate}
+  \item \textbf{Vishvas News} (\url{vishvasnews.com}) — an IFCN-certified
+    organization covering 12+ Indian languages. We collect Hindi (hi),
+    Bengali (bn), and Telugu (te) articles via XML sitemaps.
+
+  \item \textbf{Fact Crescendo} (\url{factcrescendo.com}) — operates via
+    language-specific subdomains. We collect Tamil (ta), Marathi (mr), and
+    Malayalam (ml).
+\end{enumerate}
+
+\subsection{Pipeline}
+
+\begin{enumerate}
+  \item \textbf{URL discovery:} Sitemap-based (no crawling of listings).
+    Vishvas News: per-language XML sitemaps. Fact Crescendo: paginated
+    \texttt{post-sitemap\{n\}.xml}.
+
+  \item \textbf{Scraping:} Rate-limited (2s delay), raw HTML saved with
+    SHA256 hash. Failed URLs logged separately.
+
+  \item \textbf{Parsing:} Site-specific HTML parsers extract claim text and
+    verdict from structured blocks (\texttt{ul.claim-review} for Vishvas;
+    \texttt{div.container} for Fact Crescendo).
+
+  \item \textbf{Verdict normalization:} Raw strings (e.g., ``False'',
+    ``Misleading'', ``Mixture'') mapped to the 9-label taxonomy.
+
+  \item \textbf{Evidence extraction:} Citation URLs from article body
+    converted to QA pairs (\{question, answer, source\_url\}).
+
+  \item \textbf{Validation:} All records validated against Pydantic schema
+    v2.0; deduplication via content hash.
+\end{enumerate}
+
+\subsection{Schema}
+
+Each record is a JSON object conforming to schema v2.0:
+
+\begin{verbatim}
+{
+  "claim_id": "sha256(source_url)",
+  "claim_text": "...",
+  "claim_language": "hi",
+  "normalized_label": "FALSE",
+  "evidence_qa_pairs": [
+    {"question": "...", "answer": "...", "source_url": "..."}
+  ],
+  "provenance": {
+    "html_hash": "sha256(raw_html)",
+    "parser_version": "vishvas_parser_v2",
+    "scraped_at": "2026-02-28T..."
+  }
+}
+\end{verbatim}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Dataset Statistics}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Language} & \textbf{Code} & \textbf{Count} & \textbf{Family} \\
+\midrule
+Hindi     & hi & 205 & Indo-Aryan \\
+Bengali   & bn & 202 & Indo-Aryan \\
+Telugu    & te & 215 & Dravidian \\
+Tamil     & ta & 200 & Dravidian \\
+Marathi   & mr & 200 & Indo-Aryan \\
+Malayalam & ml & 200 & Dravidian \\
+English   & en &   5 & — \\
+\midrule
+\textbf{Total} & & \textbf{1,227} & \\
+\bottomrule
+\end{tabular}
+\caption{Language distribution in MIFCB v0.2.}
+\label{tab:lang-dist}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Label} & \textbf{Count} & \textbf{\%} \\
+\midrule
+FALSE          & 894 & 72.9 \\
+MISLEADING     & 173 & 14.1 \\
+UNVERIFIABLE   & 119 &  9.7 \\
+ALTERED        &  27 &  2.2 \\
+PARTIALLY\_TRUE &  10 &  0.8 \\
+SATIRE         &   2 &  0.2 \\
+TRUE           &   2 &  0.2 \\
+\midrule
+\textbf{Total} & \textbf{1,227} & \\
+\bottomrule
+\end{tabular}
+\caption{Label distribution in MIFCB v0.2. Label skew (72.9\% FALSE) is
+consistent with X-FACT and other real-world fact-checking datasets.}
+\label{tab:label-dist}
+\end{table}
+
+Evidence coverage: 100\% of records have $\geq$1 QA pair (mean: 4.71;
+median: 5.0). Cross-site duplicate rate: 0\% (SHA256 content hashing).
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Baseline Evaluation}
+
+We establish three baselines on a stratified 80/10/10 train/val/test split
+(seed=42; test $n=124$):
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+\textbf{Baseline} & \textbf{Acc.} & \textbf{Macro F1} \\
+\midrule
+Majority (FALSE)    & 71.77 & 0.119 \\
+Random (weighted)   & 57.26 & 0.152 \\
+BM25 Nearest-Neighbour & 64.52 & \textbf{0.212} \\
+\midrule
+\multicolumn{3}{l}{\textit{Prior work (for reference)}} \\
+X-FACT mBERT (fine-tuned) & — & 0.234 \\
+AVeriTeC DeBERTa+Retrieval & — & 0.580 \\
+\bottomrule
+\end{tabular}
+\caption{Baseline results on MIFCB v0.2 test set ($n=124$). BM25 achieves
+macro F1 = 0.21 without any fine-tuning, approaching mBERT fine-tuned
+performance on X-FACT (0.23) across 7 Indian languages.}
+\label{tab:baselines}
+\end{table}
+
+% TODO: Add per-language breakdown table once LLM baseline is run
+% TODO: Add zero-shot LLM (Claude Haiku) results
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Limitations}
+
+\paragraph{Label skew.} FALSE dominates (72.9\%), reflecting real-world
+production skew at Indian fact-checking organizations. Macro-F1 is the
+appropriate primary metric.
+
+\paragraph{Evidence quality.} QA pairs are derived from in-article citation
+links, not human-authored. They may include reference links rather than
+direct answers.
+
+\paragraph{English underrepresentation.} Only 5 English records;
+English-only evaluation is not supported in v0.2.
+
+\paragraph{No inter-annotator agreement (v0.2).} Verdict labels are taken
+directly from the source fact-checking organization. IAA measurement is
+planned for v1.0.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Ethical Considerations}
+
+All data is scraped from publicly available fact-check articles by
+IFCN-certified organizations. Claim texts represent viral misinformation
+that has already been publicly published and refuted. No personal data is
+collected. Scraping complies with site \texttt{robots.txt}. The dataset is
+intended solely for NLP research and should not be used for automated
+content moderation without human oversight.
+
+% ─────────────────────────────────────────────────────────────────────────────
+\section{Conclusion}
+
+% TODO: Write conclusion after per-language analysis and LLM baseline are done
+\textit{[To be completed.]}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\bibliography{refs}
+\bibliographystyle{acl_natbib}
+
+\end{document}

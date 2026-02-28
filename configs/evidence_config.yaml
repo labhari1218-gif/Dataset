@@ -1,0 +1,82 @@
+# Evidence collector configuration (Milestone 2)
+
+# CSS selector for article body
+# Comma-separated: BeautifulSoup select_one() returns first match.
+# div.lhs-area   = Vishvas News
+# div.entry-content = Fact Crescendo (and generic WordPress)
+body_selector: "div.lhs-area, div.entry-content"
+
+# Maximum number of QA pairs to extract per article
+max_evidence_per_article: 5
+
+# Minimum anchor text length to consider a link meaningful
+min_link_text_length: 2
+
+# Evidence type classification rules
+# Each entry: domain_substring → evidence_type
+# First match wins; unmatched links → "reference"
+evidence_type_rules:
+  - match: "perma.cc"
+    type: "archive"
+  - match: "web.archive.org"
+    type: "archive"
+  - match: "archive.today"
+    type: "archive"
+  - match: "facebook.com/reel"
+    type: "original_claim"
+  - match: "facebook.com/video"
+    type: "original_claim"
+  - match: "facebook.com/watch"
+    type: "original_claim"
+  - match: "facebook.com/"
+    type: "social_media"
+  - match: "twitter.com/"
+    type: "social_media"
+  - match: "x.com/"
+    type: "social_media"
+  - match: "instagram.com/p/"
+    type: "original_claim"
+  - match: "instagram.com/reel"
+    type: "original_claim"
+  - match: "youtube.com/watch"
+    type: "original_claim"
+  - match: "youtu.be/"
+    type: "original_claim"
+  - match: "t.co/"
+    type: "social_media"
+  - match: "wa.me/"
+    type: "other"
+  - match: "whatsapp.com"
+    type: "other"
+
+# URLs to always skip (site navigation, IFCN, etc.)
+skip_url_substrings:
+  - "vishvasnews.com"
+  - "factcrescendo.com"
+  - "instagram.com/vishvasnews"
+  - "twitter.com/newsvishvas"
+  - "facebook.com/vishvasnews"
+  - "news.google.com/publications"
+  - "whatsapp.com/channel"
+  - "linkedin.com/company"
+  - "ifcncodeofprinciples.poynter.org"
+  - "youtube.com/c/"
+  - "youtube.com/channel/"
+  - "youtube.com/@vishvas"
+
+# Evidence priority order for sorting QA pairs
+# Higher index = higher priority
+evidence_priority:
+  archive: 3
+  original_claim: 2
+  social_media: 1
+  reference: 0
+  other: -1
+
+# Question templates by evidence type
+question_templates:
+  original_claim: "What is the original source of the viral claim?"
+  archive: "What does the archived version of the claim show?"
+  social_media: "What social media post relates to this claim?"
+  reference: "What reference source was cited in the fact-check?"
+  other: "What additional source was linked in the article?"

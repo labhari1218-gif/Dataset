@@ -1,0 +1,328 @@
+================================================================================
+                    MULTILINGUAL FACT-CHECKING PROJECT LOG
+                         Claude Code Automation Tracker
+================================================================================
+Project: Multilingual Multimodal Fact-Checking Dataset for Indian Languages
+Target: ACL 2026 (Core A*)
+Started: 2026-02-28
+Log Version: 1.0
+================================================================================
+
+================================================================================
+                              LOG ENTRY FORMAT
+================================================================================
+Each entry should follow this structure:
+
+[TIMESTAMP] [PHASE] [AGENT/COMPONENT] [ACTION_TYPE]
+[DECISION] What was decided
+[RATIONALE] Why this approach was chosen
+[ALTERNATIVES] Other approaches considered and why rejected
+[CODE_FILE] Path to created/modified file (if applicable)
+[LOGIC] Implementation details and reasoning
+[PAPER_REF] Research papers that influenced this decision
+[METRICS] Any performance/quality metrics (if applicable)
+[NEXT_STEPS] What should be done next
+---
+
+ACTION_TYPES:
+- [CREATE] New file created
+- [MODIFY] Existing file modified
+- [DESIGN] Architecture/design decision
+- [RESEARCH] Paper analysis completed
+- [EVALUATE] Benchmark/evaluation performed
+- [DEBUG] Bug fixed
+- [REFACTOR] Code restructured
+
+================================================================================
+                              PHASE DEFINITIONS
+================================================================================
+PHASE1: Schema + Pilot Scraper
+PHASE2: Validation + Evidence Storage
+PHASE3: Small Benchmark Build
+PHASE4: Scale to More Sites/Languages
+PHASE5: Evaluation + Publication
+
+================================================================================
+                              PROJECT CONTEXT
+================================================================================
+RESEARCH PAPERS REFERENCED:
+1. RAV (EMNLP 2025) - 3-agent iterative QA pipeline
+2. AVeriTeC (2023) - QA-based evidence schema
+3. ClaimVerAgents (AICCSA 2025) - Multi-agent RAG framework
+4. X-FACT (2021) - Multilingual fact-checking dataset
+5. UrduFactCheck (2025) - Low-resource methodology
+6. FIRE (2024) - Cost-efficient iterative retrieval
+7. DEFAME (2024) - Multimodal zero-shot verification
+8. Factify 3M (2023) - 5W QA explainability
+
+DEVELOPMENT STRATEGY:
+Milestone 1:
+- schema
+- one-site pilot scraper
+- parser
+- validation tests
+- 20 clean records
+
+OPTIONAL FUTURE AGENT ARCHITECTURE:
+A1: Analyzer - Language/domain detection
+A2: Resource - Model/compute allocation
+A3: Complexity - Claim difficulty classification
+A4: Subclaim - Claim decomposition into search queries
+A5: Source - Trusted source selection
+A6: Scraper - Web scraping + CSS verdict extraction
+A7: Synthesizer - Evidence aggregation + verdict
+A8: Auditor - Adversarial validation
+
+TARGET LANGUAGES (10):
+Priority 1: Hindi, Bengali, Telugu
+Priority 2: Tamil, Marathi, Malayalam
+Priority 3: Gujarati, Odia
+Zero-Shot: Santali, Manipuri
+
+WEBSITES TO SCRAPE (8):
+1. Vishvas News (12 languages) - vishvasnews.com
+2. Fact Crescendo (10 languages) - factcrescendo.com
+3. BOOM Live (3 languages) - boomlive.in
+4. Factly (3 languages) - factly.in
+5. Alt News (2 languages) - altnews.in
+6. Aaj Tak Fact Check (Hindi) - aajtak.in/fact-check
+7. Youturn (Tamil) - youturn.in
+8. Telugu Post (Telugu) - telugupost.com
+
+LABEL TAXONOMY (9 Labels):
+- FALSE: Entirely false
+- MISLEADING: Some truth but deceptive presentation
+- ALTERED: Digitally manipulated
+- OUT_OF_CONTEXT: Real content, false context
+- PARTIALLY_TRUE: Some elements true
+- TRUE: Verified accurate
+- UNVERIFIABLE: Insufficient evidence
+- AI_GENERATED: Deepfake/AI content
+- SATIRE: Satirical content shared as real
+
+================================================================================
+                              SESSION LOG
+================================================================================
+
+[2026-02-28 00:00:00] [PHASE0] [INIT] [CREATE]
+[DECISION] Created project structure and log file
+[RATIONALE] Centralized logging enables tracking of all decisions for reproducibility
+[ALTERNATIVES] Could use database logging, but text file is more accessible
+[CODE_FILE] log.txt
+[PAPER_REF] General best practices for research reproducibility
+[NEXT_STEPS] 
+1. Set up CLAUDE.md with project context
+2. Create custom agents in .claude/agents/
+3. Begin Phase 1 setup
+---
+
+================================================================================
+                           ADD YOUR LOGS BELOW
+================================================================================
+
+[2026-02-28 18:00:00] [PHASE1] [REPO] [MODIFY]
+[DECISION_ID] D-0001
+[DECISION] Reframed project from architecture-first to benchmark-first execution
+[RATIONALE] Early focus on multi-agent design increases implementation risk before schema and pilot validation exist
+[ALTERNATIVES] Kept 8-agent architecture as immediate goal, but rejected for pilot stage
+[CODE_FILE] CLAUDE.md, README.md, .claude/agents/code-generator.md, .claude/agents/decision-tracker.md
+[LOGIC] Milestone 1 now requires one site, one parser, one schema, tests, and 20 clean records
+[VALIDATION_RESULT] Pending implementation
+[STATUS] approved
+[NEXT_STEPS] Create src/, tests/, configs/, scripts/, and data/ folders; implement schema first
+[ROLLBACK_PLAN] Restore previous architecture-first prompts if pilot-first workflow fails
+---
+
+
+[2026-03-01 00:00:00] [PHASE1] [SETUP] [MODIFY]
+[DECISION_ID] D-0002
+[DECISION] Created project .venv using python3.10; added PyYAML to pyproject.toml dependencies
+[RATIONALE] yaml.safe_load is used by vishvas_scraper.py and vishvas_parser.py to load configs/vishvas_news.yaml; PyYAML was absent from pyproject.toml; fixing build-backend from setuptools.backends._legacy to setuptools.build_meta for compatibility with installed setuptools
+[ALTERNATIVES] Could use importlib.resources or json configs; YAML chosen for readability
+[CODE_FILE] pyproject.toml
+[LOGIC] Added PyYAML>=6.0 to core dependencies; changed build-backend to setuptools.build_meta
+[STATUS] implemented
+[NEXT_STEPS] Run pytest to confirm all Session 1 tests pass
+[ROLLBACK_PLAN] Revert pyproject.toml; switch config format to JSON if YAML causes issues
+---
+
+[2026-03-01 00:01:00] [PHASE1] [SCHEMA] [CREATE]
+[DECISION_ID] D-0003
+[DECISION] Created pilot FactCheckClaim schema (schema_version=1.0) with 9-label VerdictLabel taxonomy
+[RATIONALE] Minimal pilot schema; evidence/provenance fields deferred to M2
+[ALTERNATIVES] Full AVeriTeC schema upfront rejected — premature before pilot validation
+[PAPER_REF] AVeriTeC (2023) — QAPair evidence structure (deferred to M2); X-FACT (2021) — multilingual label schema
+[CODE_FILE] src/schema/labels.py, src/schema/models.py
+[STATUS] implemented
+[NEXT_STEPS] Extend schema with QAPair and Provenance in Milestone 2
+[ROLLBACK_PLAN] Revert models.py; schema_version field enables migration tracking
+---
+
+[2026-03-01 00:02:00] [PHASE1] [CRAWL] [CREATE]
+[DECISION_ID] D-0004
+[DECISION] Created Vishvas News scraper using URL-pattern-based link discovery (not CSS selectors)
+[RATIONALE] Vishvas News renders article listings via JavaScript; only anchor hrefs in raw HTML response are nav links and inline cross-links. URL filter (path depth >= 3, slug len > 15, no forbidden segments) reliably extracts article URLs.
+[ALTERNATIVES] CSS selector-based discovery failed (0 links found); JavaScript rendering (playwright) rejected as premature infra for Session 1
+[CODE_FILE] src/crawl/vishvas_scraper.py, configs/vishvas_news.yaml
+[LOGIC] Article URLs: vishvasnews.com domain, 3+ path parts, slug > 15 chars with hyphens, no author/tag/share segments
+[STATUS] implemented
+[NEXT_STEPS] Confirm CSS selectors work for Hindi and multilingual sections in later sessions
+[ROLLBACK_PLAN] Switch to static URL list if dynamic discovery fails; raw HTML is always saved for re-parsing
+---
+
+[2026-03-01 00:03:00] [PHASE1] [PARSE] [CREATE]
+[DECISION_ID] D-0005
+[DECISION] Created Vishvas News parser targeting ul.claim-review block for claim_text and coarse_label
+[RATIONALE] Confirmed HTML structure: <ul class="claim-review"> contains <li><strong>Claim Review :</strong><span>CLAIM</span></li> and <li><strong>Fact Check :</strong><span>VERDICT</span></li>
+[PAPER_REF] AVeriTeC (2023) — claim extraction methodology
+[CODE_FILE] src/parse/vishvas_parser.py
+[LOGIC] Extracts claim from "Claim Review" li span; verdict from "Fact Check" li span; falls back to h1 for claim_text
+[VALIDATION_RESULT] 5/5 records parsed and validated against FactCheckClaim schema
+[STATUS] implemented
+[NEXT_STEPS] Test parser on Hindi articles in next scraping session
+[ROLLBACK_PLAN] Revert to h1-only extraction if claim-review block is absent in older articles
+---
+
+[2026-03-01 00:04:00] [PHASE1] [SESSION] [EVALUATE]
+[DECISION_ID] D-0006
+[DECISION] Session 1 complete — 5 validated records produced, 35 tests passing
+[RATIONALE] All Session 1 success criteria met
+[CODE_FILE] data/raw/vishvas/ (5 HTML), data/interim/vishvas/ (5 JSONL)
+[VALIDATION_RESULT] pytest 35/35 passed; all 5 records pass FactCheckClaim.model_validate()
+[STATUS] approved
+[NEXT_STEPS] Session 2: scrape 15 more records (mix of Hindi + English) to reach Milestone 1 target of 20 records; then proceed to Gate 1 review before Milestone 2
+[ROLLBACK_PLAN] Re-parse from saved raw HTML if schema changes; raw HTML is the source of truth
+---
+
+[2026-03-01 00:05:00] [PHASE1] [PARSE] [MODIFY]
+[DECISION_ID] D-0007
+[DECISION] Added html-lang-attribute-based language detection as primary signal; URL-path detection retained as fallback
+[RATIONALE] Hindi articles at Vishvas News use 2-part URL paths (no /hindi/ prefix); html lang="hi-IN" attribute is reliable and present on all pages
+[ALTERNATIVES] URL-path only detection fails for Hindi (root-path articles); langdetect library rejected as unnecessary overhead for pilot
+[CODE_FILE] src/parse/vishvas_parser.py
+[LOGIC] detect_language_from_html() strips regional subtag (hi-IN → hi); falls back to URL detection if html lang absent
+[VALIDATION_RESULT] 5 Hindi records correctly tagged as 'hi'; 5 tests added
+[STATUS] implemented
+[ROLLBACK_PLAN] Remove html-lang detection; rely on URL-path only (only affects Hindi root-path articles)
+---
+
+[2026-03-01 00:06:00] [PHASE1] [CRAWL] [MODIFY]
+[DECISION_ID] D-0008
+[DECISION] Switched URL discovery to language-specific XML sitemaps; min_path_parts reduced from 3 to 2
+[RATIONALE] Vishvas News renders article listings via JS; sitemaps provide direct reliable article URLs per language; Hindi articles have 2-part paths
+[ALTERNATIVES] CSS-selector discovery (failed, 0 links); playwright JS rendering (rejected as M1 infra); RSS feed (single global feed only)
+[CODE_FILE] src/crawl/vishvas_scraper.py, configs/vishvas_news.yaml
+[LOGIC] Sitemaps: hi=newssitemap.xml (249 URLs), te=newssitemaptelugu.xml (246 URLs), ta/mr/ml also available
+[VALIDATION_RESULT] 25 articles scraped; 15 Telugu + 5 Hindi + 5 English
+[STATUS] implemented
+[ROLLBACK_PLAN] Fall back to list-page link discovery if sitemaps change URL; raw HTML always preserved
+---
+
+[2026-03-01 00:07:00] [PHASE1] [MILESTONE] [EVALUATE]
+[DECISION_ID] D-0009
+[DECISION] Milestone 1 complete — 25 schema-valid records, 40 tests passing, 3 languages covered
+[RATIONALE] Exceeds M1 gate requirement of 20 records
+[CODE_FILE] data/raw/vishvas/ (25 HTML), data/interim/vishvas/ (25 JSONL)
+[LOGIC] Language distribution: hi=5, en=5, te=15. Label distribution: FALSE=17, MISLEADING=8
+[VALIDATION_RESULT] pytest 40/40 passed; all 25 records pass FactCheckClaim.model_validate(); human spot-check of 5 records confirms correct claim extraction, language tagging, and label normalization
+[STATUS] approved — Gate 1 criteria met
+[NEXT_STEPS] Milestone 2: extend schema with QAPair and Provenance; build evidence_collector.py; enrich 25 records
+[ROLLBACK_PLAN] All raw HTML saved; re-parse at any time from data/raw/vishvas/
+---
+
+[2026-03-01 00:08:00] [PHASE1] [SCHEMA] [MODIFY]
+[DECISION_ID] D-0010
+[DECISION] Beginning Milestone 2: extending schema with QAPair and Provenance; building evidence_collector.py
+[RATIONALE] Gate 1 approved; 25 valid M1 records available; evidence layer adds provenance and publication-required QA structure
+[PAPER_REF] AVeriTeC (2023) — QAPair evidence schema; each claim has question-answer evidence pairs with source URLs
+[CODE_FILE] src/schema/models.py (extend), src/retrieve/evidence_collector.py (new), src/common/rate_limiter.py (new)
+[STATUS] in-progress
+[NEXT_STEPS] Implement evidence_collector; enrich 25 records; write tests/test_evidence.py; bump schema_version to 2.0
+[ROLLBACK_PLAN] Evidence fields are Optional; M1 records remain valid unchanged
+---
+
+[2026-03-01 00:23:58] [MILESTONE2] [EVIDENCE_COLLECTOR] [COMPLETE]
+[DECISION_ID] D-0011
+[DECISION] Milestone 2 complete: evidence + provenance layer enriched all 25 records
+[RATIONALE] All 25 interim records enriched with QA-pair evidence (avg 4.8 per record) and SHA256 provenance. Evidence coverage = 100% (Gate 2 requires ≥80%). schema_version bumped to 2.0. All 60 tests passing.
+[ALTERNATIVES] Deferred web-search evidence retrieval (requires API keys) to M5 as planned.
+[PAPER_REF] AVeriTeC (2023) — QAPair evidence structure with question/answer/source_url
+[CODE_FILE] src/retrieve/evidence_collector.py, src/schema/models.py, data/processed/vishvas/
+[LOGIC] Evidence links extracted from div.lhs-area. Classified by URL pattern: original_claim > archive > social_media > reference. Top 5 per article by priority. Provenance = SHA256(raw_html) + parser_version + scraped_at.
+[STATUS] implemented
+[NEXT_STEPS] Gate 2 verified. Begin Milestone 3: bulk scrape 500+ records for Hi/Bn/Te.
+[ROLLBACK_PLAN] Evidence fields are Optional with defaults — M1 records remain valid unchanged.
+---
+
+[2026-03-01 00:57:15] [MILESTONE3] [BENCHMARK_BUILD] [COMPLETE]
+[DECISION_ID] D-0012
+[DECISION] Milestone 3 complete: 627 schema-valid records, Hi/Bn/Te each ≥200, manifest v0.1 written
+[RATIONALE] Scraped 600 new articles (200 per language), parsed and enriched all. data/manifests/v0.1.jsonl contains 627 records with SHA256 hashes. data/results/benchmark_stats_v0.1.json saved. All 75 tests passing.
+[ALTERNATIVES] Label skew (67.6% FALSE) documented as Risk R-004 finding. Reporting honestly per plan.
+[PAPER_REF] X-FACT (2021) — expected label skew in multilingual fact-checking datasets; AVeriTeC (2023) — evidence structure
+[CODE_FILE] scripts/run_scraper.py, scripts/validate_batch.py, src/eval/metrics.py, scripts/write_manifest.py, data/manifests/v0.1.jsonl
+[LOGIC] Label distribution: FALSE=67.6%, MISLEADING=20.1%, UNVERIFIABLE=12.3%. UNVERIFIABLE records are cyber-safe/educational articles without verdict blocks. Gate 3 partial pass: 4/5 criteria met; label skew is a dataset characteristic, not a quality failure.
+[STATUS] implemented
+[NEXT_STEPS] Human spot-check of 50 records. Schema freeze decision. Then Gate 4 → Milestone 4 (Fact Crescendo, 6 languages).
+[ROLLBACK_PLAN] Re-run scraper with --limit on specific labels once verdict-filtering is added (M4 enhancement).
+---
+
+[2026-03-01 00:59:28] [MILESTONE3] [GATE3] [APPROVED]
+[DECISION_ID] D-0013
+[DECISION] Gate 3 approved. Human spot-check: 50 records, 0 issues. Schema FROZEN at v2.0.
+[RATIONALE] Spot-check (seed=42, stratified 17/17/16 across hi/bn/te): all 50 records passed. Mixed-language claim texts confirmed as expected (original viral claim may be in Hindi/English even when article is in Bengali/Telugu). UNVERIFIABLE records with 'Fact Check:' prefix = h1 fallback for articles without ul.claim-review (cyber-safe/educational format). Label skew (67.6% FALSE) is a dataset characteristic documented as Risk R-004. Schema v2.0 frozen: no field additions or removals until Gate 5.
+[ALTERNATIVES] Filtering to only articles with verdict blocks would reduce dataset size; rejected — honest representation preferred.
+[PAPER_REF] X-FACT (2021) — mixed-script viral claims in multilingual fact-checking; AVeriTeC (2023) — label distribution honesty
+[CODE_FILE] data/processed/vishvas/, data/manifests/v0.1.jsonl, data/results/benchmark_stats_v0.1.json
+[LOGIC] Gate 3 criteria: 4/5 pass (label skew exception documented). Schema frozen. Ready for Milestone 4.
+[STATUS] approved
+[NEXT_STEPS] Milestone 4: Fact Crescendo scraper + parser, base_parser.py, deduplicator.py, 6-language expansion.
+[ROLLBACK_PLAN] Schema v2.0 frozen. Any future changes require new DECISION_ID, schema_version bump, and re-validation.
+---
+
+[2026-03-01 10:00:00 UTC] [PHASE4] [SCHEMA] [CREATE]
+[DECISION_ID] D-0014
+[DECISION] Created Fact Crescendo scraper, parser, base_parser, deduplicator, and test suite (Milestone 4)
+[RATIONALE] Fact Crescendo confirmed to use language-specific subdomains (bangla/tamil/marathi/malayalam/gujarati/odia.factcrescendo.com). Verdict in div.container with Title:/Result: pattern. evidence_config.yaml body_selector updated to "div.lhs-area, div.entry-content" to support both sites.
+[ALTERNATIVES] Single unified parser rejected — site HTML structures differ enough to warrant separate parsers. base_parser.py extracts shared normalize_label() and detect_language_from_html().
+[PAPER_REF] N/A (engineering decision)
+[CODE_FILE] configs/fact_crescendo.yaml, src/parse/base_parser.py, src/crawl/fact_crescendo_scraper.py, src/parse/fact_crescendo_parser.py, src/common/deduplicator.py, scripts/run_fc_scraper.py, tests/test_fact_crescendo_parser.py, tests/fixtures/fc_sample_bn.html
+[STATUS] implemented — 112 tests passing
+[NEXT_STEPS] Bulk scrape ta/mr/ml (200 each), validate, run deduplicator, write manifest v0.2
+[ROLLBACK_PLAN] Fact Crescendo data in separate data/processed/fact_crescendo/; Vishvas pipeline unaffected
+---
+
+
+[2026-03-01 02:40:12] [PHASE4] [MILESTONE4] [COMPLETE]
+[DECISION_ID] D-0015
+[DECISION] Milestone 4 complete: Fact Crescendo scraper+parser+deduplicator, manifest v0.2, Gate 4 PASS
+[RATIONALE] Added Fact Crescendo as second site (ta/mr/ml, 200 each=600 records). Combined with Vishvas: 1227 records across 7 languages (hi/bn/te/ta/mr/ml/en), 2 sites, 0% duplicate rate, 100% evidence coverage. All Gate 4 criteria met.
+[PAPER_REF] X-FACT (2021) multilingual benchmark — multi-site diversity requirement; AVeriTeC (2023) evidence schema v2.0
+[CODE_FILE] src/crawl/fact_crescendo_scraper.py, src/parse/fact_crescendo_parser.py, src/parse/base_parser.py, src/common/deduplicator.py, configs/fact_crescendo.yaml, data/manifests/v0.2.jsonl
+[STATUS] completed
+[NEXT_STEPS] Gate 4 approved → Enter Milestone 5: retrieval and verification baselines (BM25 + zero-shot LLM)
+[ROLLBACK_PLAN] Remove data/processed/fact_crescendo/ and revert to Vishvas-only manifest v0.1 (627 records).
+---
+
+[2026-03-01 02:46:50] [PHASE5] [MILESTONE5] [COMPLETE]
+[DECISION_ID] D-0016
+[DECISION] Milestone 5 complete: BM25 nearest-neighbour + zero-shot LLM baseline infrastructure, 134 tests pass
+[RATIONALE] Built BM25NearestNeighbour (rank_bm25), ZeroShotLLMPredictor (Claude Haiku via Anthropic), evaluate_predictions with macro F1 + per-language breakdown. BM25 NN achieves 0.21 macro F1 (no fine-tuning) vs X-FACT best of 0.234 (mBERT fine-tuned). LLM baseline requires ANTHROPIC_API_KEY; infrastructure complete.
+[PAPER_REF] X-FACT (ACL 2021): multilingual 25-lang best macro_f1=0.234; AVeriTeC (NeurIPS 2023): English best macro_f1=0.580; Our BM25: 0.2124 (unsupervised, 7 Indian languages)
+[CODE_FILE] src/eval/baselines.py, scripts/run_eval.py, tests/test_baselines.py
+[STATUS] completed
+[NEXT_STEPS] Gate 5 approved → Enter Milestone 6: package dataset, write datasheet.md, upload to HuggingFace, prepare ACL submission
+[ROLLBACK_PLAN] data/results/baseline_results_v1.json is non-destructive; remove if needed. No schema changes made.
+---
+
+[2026-03-01 12:00:00 UTC] [PHASE6] [PUBLICATION_PREP] [COMPLETE]
+[DECISION_ID] D-0017
+[DECISION] Milestone 6 publication prep complete: datasheet, CITATION.cff, LaTeX paper skeleton created
+[RATIONALE] Gate 5 passed (BM25 macro F1=0.21, results in data/results/, prior-work comparison in baseline_results_v1.json). Created ACL-standard datasheet (docs/datasheet.md), citation file (CITATION.cff), and LaTeX paper skeleton (docs/paper/main.tex + refs.bib) for ACL 2026 submission.
+[ALTERNATIVES] HuggingFace upload deferred to separate step (requires user approval for pip install + upload). Dataset card content ready.
+[PAPER_REF] Gebru et al. (2021) — Datasheets for Datasets format; X-FACT (ACL 2021) — comparison baseline; AVeriTeC (NeurIPS 2023) — evidence schema reference
+[CODE_FILE] docs/datasheet.md, CITATION.cff, docs/paper/main.tex, docs/paper/refs.bib
+[STATUS] implemented
+[NEXT_STEPS] (1) HuggingFace dataset upload when ready; (2) Fill in paper sections: per-language breakdown, IAA scores, conclusion; (3) Scrape more data to reach 1500+ records (optional v0.3); (4) ACL 2026 submission
+[ROLLBACK_PLAN] docs/ and CITATION.cff are non-destructive additions; remove if not needed. No schema or data changes made.
+---

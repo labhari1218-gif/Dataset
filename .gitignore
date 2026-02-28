@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+
+# Data (large files — track manifests only, not raw/processed)
+data/raw/**/*.html
+data/interim/**/*.jsonl
+data/processed/**/*.jsonl
+data/results/*.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (keep log.txt, ignore run logs)
+logs/runs/*.jsonl
+logs/decisions/*.jsonl
+
+# External repos
+external/repos/*
+!external/repos/.gitkeep
+
+# Claude Code internal
+.claude/settings.local.json

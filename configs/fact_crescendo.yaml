@@ -1,0 +1,75 @@
+# Fact Crescendo scraper configuration
+# Site: factcrescendo.com (language-specific subdomains)
+# Languages: bn, ta, mr, ml, gu, or, en
+# Priority: 2
+# HTML structure confirmed: 2026-03-01
+
+site_name: fact_crescendo
+
+# Language-specific base domains (subdomain-based, not path-based)
+# Active subdomains confirmed 2026-03-01:
+#   bangla, tamil, marathi, malayalam, gujarati, odia
+#   hindi/telugu subdomains do not respond → Hindi not available here
+base_domains:
+  bn: "https://bangla.factcrescendo.com"
+  ta: "https://tamil.factcrescendo.com"
+  mr: "https://marathi.factcrescendo.com"
+  ml: "https://malayalam.factcrescendo.com"
+  gu: "https://gujarati.factcrescendo.com"
+  or: "https://odia.factcrescendo.com"
+  en: "https://www.factcrescendo.com"
+
+# Sitemap pattern: each subdomain has post-sitemap.xml, post-sitemap2.xml, ...
+# Scraper iterates n=1..max_sitemap_pages, stopping when a sitemap is empty or missing.
+sitemap_pattern: "post-sitemap{n}.xml"
+max_sitemap_pages: 5
+
+# CSS selectors for individual article pages
+# Confirmed against live site 2026-03-01
+article_selectors:
+  # Primary verdict block: div.container (present in articles since ~2019)
+  #   <img src="...False.png"> → verdict image (backup)
+  #   <p><span>Title:</span> CLAIM TEXT</p>
+  #   <p><strong>Result:</strong> False</p>
+  verdict_container: "div.container"
+  title_marker: "Title"     # text of <span> preceding claim text
+  result_marker: "Result"   # text of <strong> preceding verdict
+
+  # Fallback when div.container is absent (oldest articles ~2018)
+  claim_text_fallback: "h1"
+
+  # Article body for evidence link extraction
+  entry_content: "div.entry-content"
+
+  # Published date
+  published_date_meta: "article:published_time"
+
+# URL filter rules (applied to sitemap URLs to skip non-article pages)
+url_filter:
+  min_path_parts: 1
+  min_slug_length: 15
+  forbidden_segments:
+    - "/category/"
+    - "/tag/"
+    - "/page/"
+    - "/author/"
+    - "archives"
+    - "?s="
+    - "#"
+    - "facebook.com"
+    - "twitter.com"
+    - "/wp-content/"
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".gif"
+    - ".webp"
+    - ".svg"
+    - ".pdf"
+
+# Scraping settings
+request:
+  delay_seconds: 2.0
+  max_retries: 3
+  timeout_seconds: 15
+  user_agent: "Mozilla/5.0 (research-factcheck-bot; academic-use)"

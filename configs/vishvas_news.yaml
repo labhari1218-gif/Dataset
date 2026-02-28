@@ -1,0 +1,79 @@
+# Vishvas News scraper configuration
+# Site: vishvasnews.com
+# Languages: 12 (Hi, Bn, Te, Ta, Mr, Ml, Gu, Or, Pa, Ur, En, + others)
+# Priority: 1 (pilot site)
+# HTML structure confirmed: 2026-03-01
+
+site_name: vishvas_news
+base_url: "https://www.vishvasnews.com"
+
+# Article list pages (JS-rendered; useful only for inline cross-links)
+list_urls:
+  - "https://www.vishvasnews.com/viral/fake-news/"
+  - "https://www.vishvasnews.com/english/world/"
+  - "https://www.vishvasnews.com/english/politics/"
+
+# Language-specific XML sitemaps (preferred URL source; static, reliable)
+# Each sitemap contains up to 250 recent article URLs per language
+sitemaps:
+  hi: "https://www.vishvasnews.com/xml_feed/seo/newssitemap.xml"
+  en: "https://www.vishvasnews.com/xml_feed/seo/newssitemapenglish.xml"
+  bn: "https://www.vishvasnews.com/xml_feed/seo/newssitemapbangla.xml"
+  te: "https://www.vishvasnews.com/xml_feed/seo/newssitemaptelugu.xml"
+  ta: "https://www.vishvasnews.com/xml_feed/seo/newssitemaptamil.xml"
+  mr: "https://www.vishvasnews.com/xml_feed/seo/newssitemapmarathi.xml"
+  ml: "https://www.vishvasnews.com/xml_feed/seo/newssitemapmalayalam.xml"
+
+# CSS selectors for individual article page
+# Confirmed against live site 2026-03-01
+article_selectors:
+  # claim_text: the actual claim being checked (inside claim-review block)
+  # Fallback to h1 if claim-review not found
+  claim_text_primary: "ul.claim-review li span"
+  claim_text_fallback: "h1.entry-title, h1"
+
+  # coarse_label: the "Fact Check :" verdict span inside claim-review
+  # Identified by finding the li that contains "Fact Check" strong text
+  coarse_label_marker: "Fact Check"
+  claim_marker: "Claim Review"
+
+  # source_url: link to original viral post (social media or original article)
+  source_url: "ul.claim-review a"
+
+# Language URL patterns (ISO 639-1 code → URL path segment)
+language_url_map:
+  hi: "/hindi/"
+  en: "/english/"
+  bn: "/bangla/"
+  te: "/telugu/"
+  ta: "/tamil/"
+  pa: "/punjabi/"
+  ur: "/urdu/"
+  mr: "/marathi/"
+  gu: "/gujarati/"
+  or: "/odia/"
+
+# Default language if URL detection fails
+default_language: "en"
+
+# Scraping settings
+request:
+  delay_seconds: 2.0
+  max_retries: 3
+  timeout_seconds: 15
+  user_agent: "Mozilla/5.0 (research-factcheck-bot; academic-use)"
+
+# URL filter rules for article link detection
+# Article URLs have: 3+ path parts, slug >15 chars with hyphens, no forbidden segments
+url_filter:
+  min_path_parts: 2
+  min_slug_length: 15
+  forbidden_segments:
+    - "facebook"
+    - "linkedin"
+    - "twitter"
+    - "author"
+    - "/tag/"
+    - "#"
+    - "shareArticle"
+    - "sharer"

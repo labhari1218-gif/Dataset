@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this dataset or code, please cite it as below."
+type: dataset
+title: "Multilingual Indian Fact-Checking Benchmark (MIFCB)"
+abstract: >
+  A benchmark-quality multilingual fact-checking dataset for 7 Indian languages
+  (Hindi, Bengali, Telugu, Tamil, Marathi, Malayalam, English), scraped from
+  two fact-checking websites (Vishvas News, Fact Crescendo). Contains 1,227
+  records with normalized verdict labels (9-label taxonomy), structured QA-pair
+  evidence, and full provenance metadata. Designed to support multilingual claim
+  verification and low-resource NLP research targeting ACL/EMNLP/NAACL evaluation.
+authors:
+  - family-names: "Gorantla"
+    given-names: "Hari"
+    alias: "gaurav2212345"
+version: "0.2.0"
+date-released: "2026-03-01"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/gaurav2212345/multilingual-factcheck"
+keywords:
+  - fact-checking
+  - multilingual
+  - Indian languages
+  - claim verification
+  - NLP benchmark
+  - misinformation
+  - Hindi
+  - Bengali
+  - Telugu
+  - Tamil
+  - Marathi
+  - Malayalam
+references:
+  - type: article
+    title: "X-FACT: A New Benchmark Dataset for Multilingual Fact Checking"
+    authors:
+      - family-names: "Gupta"
+        given-names: "Vivek"
+    year: 2021
+    conference:
+      name: "Proceedings of ACL 2021"
+  - type: article
+    title: "AVeriTeC: A Dataset for Real-world Claim Verification with Evidence from the Web"
+    authors:
+      - family-names: "Schlichtkrull"
+        given-names: "Michael"
+    year: 2023
+    conference:
+      name: "Advances in Neural Information Processing Systems (NeurIPS 2023)"
